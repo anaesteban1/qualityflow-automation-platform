@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { ZodError } from 'zod';
+import { authRouter } from './routes/auth.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -14,6 +15,8 @@ app.use(cookieParser());
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', service: 'qualityflow-api', timestamp: new Date().toISOString() });
 });
+
+app.use('/api/auth', authRouter);
 
 app.use((_request, response) => response.status(404).json({ error: 'Recurso no encontrado' }));
 app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
