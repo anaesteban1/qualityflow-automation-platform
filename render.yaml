@@ -1,0 +1,32 @@
+databases:
+  - name: qualityflow-db
+    plan: 0.1c-256mb
+    databaseName: qualityflow
+    user: qualityflow
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: qualityflow
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --no-audit --no-fund && npm run db:generate && npm run build
+    preDeployCommand: npm --workspace @qualityflow/api run db:deploy && npm run db:seed
+    startCommand: npm --workspace @qualityflow/api run start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: qualityflow-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_NAME
+        sync: false

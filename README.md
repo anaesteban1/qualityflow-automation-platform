@@ -1,20 +1,84 @@
 # QualityFlow
 
-Plataforma para organizar proyectos de software, incidencias, casos de prueba y métricas de calidad. El repositorio usa un monorepo TypeScript con una API REST en Express, una interfaz React/Vite y PostgreSQL con Prisma.
+QualityFlow es una plataforma web para que equipos de desarrollo y QA gestionen proyectos, incidencias, casos de prueba y métricas de calidad con historial de auditoría.
 
-## Estructura
+## Objetivos
 
-- `apps/api`: API, reglas de negocio y persistencia.
-- `apps/web`: aplicación web de una sola página.
-- `docs`: arquitectura, pruebas y operación.
-- `docker-compose.yml`: PostgreSQL local.
+- Mantener trazabilidad entre proyectos, incidencias, pruebas y ejecuciones.
+- Aplicar control de acceso por roles y membresía de proyecto.
+- Medir la calidad desde datos persistidos, sin cifras simuladas.
+- Automatizar validaciones con GitLab CI/CD y preparar el despliegue en Render.
 
-## Inicio rápido
+## Arquitectura
 
-Requiere Node.js 22 o posterior y Docker. Copia `.env.example` a `.env`, inicia PostgreSQL con `docker compose up -d`, e instala dependencias con `npm install`. Después ejecuta `npm run db:generate`, `npm run db:migrate`, `npm run db:seed` y `npm run dev`.
+Monorepo TypeScript: React 19 + Vite 8 + Tailwind CSS 4 en frontend; Node.js 24 + Express 5 + Zod en API; PostgreSQL 17 + Prisma 6 como persistencia. El backend sirve el build del frontend desde el mismo origen en producción.
 
-La API estará en `http://localhost:4000`, el frontend en `http://localhost:5173` y la verificación de salud en `/api/health`.
+```text
+apps/
+  api/     Express REST, Prisma, migraciones, unitarias e integración
+  web/     React, componentes SaaS, Playwright E2E
+docs/      pruebas y despliegue
+```
 
-## Estado del proyecto
+## Módulos
 
-La arquitectura base está en preparación. Los módulos, pruebas, CI/CD y despliegue se documentarán conforme se implementen y verifiquen. No se presentan métricas ni despliegues sin resultados reales.
+- Registro e inicio/cierre de sesión, perfiles, roles Administrador/QA/Desarrollador y contraseñas con bcrypt.
+- Proyectos con estados, responsable, miembros, búsqueda y paginación.
+- Incidencias con prioridad, severidad, asignación, comentarios, historial y transiciones validadas.
+- Casos de prueba con pasos, precondiciones, resultado esperado y ejecución histórica; fallos enlazables a incidencias.
+- Dashboard con contadores, tasa de éxito, tendencia de ejecuciones, severidad y actividad calculadas con PostgreSQL.
+- Auditoría de actividad con actor, fecha, entidad y resumen.
+
+## Requisitos
+
+Node.js 24, npm 11 y Docker con Compose para la base local. PostgreSQL 17.
+
+## Inicio local
+
+```sh
+Copy-Item .env.example .env
+docker compose up -d postgres
+npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Configura `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 14 caracteres) y `BOOTSTRAP_ADMIN_NAME` en `.env` antes de ejecutar `npm run db:seed`. Si esas variables faltan, el seed no crea cuentas con contraseñas predeterminadas. La API está en `http://localhost:4000`; Vite sirve el frontend en `http://localhost:5173` y reenvía `/api` al backend.
+
+## Variables
+
+Consulta [.env.example](.env.example). En producción usa secretos propios y nunca subas `.env` al repositorio.
+
+## Comprobaciones
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:coverage
+npm run test:integration
+npm run test:e2e
+npm run build
+```
+
+Las pruebas de integración y E2E requieren una base de prueba vacía, con migraciones aplicadas. Nunca apuntes esas suites a producción. La cobertura local configurada cubre completamente `domain.ts` (100 % de líneas y ramas en 10 pruebas); aún no equivale a cobertura de todas las rutas de backend. Ver [docs/testing.md](docs/testing.md).
+
+## GitLab CI/CD y Render
+
+La pipeline `.gitlab-ci.yml` valida formato, lint, tipos, compilación, pruebas unitarias, integración con PostgreSQL, E2E y cobertura. Render se prepara con `render.yaml` y `autoDeployTrigger: checksPass`; no hay un mecanismo duplicado de despliegue.
+
+Este repositorio conserva su remoto GitHub. No existe aún un remoto GitLab configurado, por lo que la pipeline y publicación en Render están preparadas pero no ejecutadas. Sigue [docs/deployment.md](docs/deployment.md) para vincular el proyecto GitLab y Render. La configuración actual usa planes pagados para PostgreSQL persistente y la ejecución del comando previo a despliegue; revisa el costo antes de crear recursos. No hay URL pública verificada todavía.
+
+## Estado comprobado
+
+- Build API y frontend: correcto en entorno local.
+- Formato, lint y tipos: configurados.
+- Unitarias y Supertest: 10 aprobadas localmente.
+- Cobertura de reglas compartidas (`domain.ts`): 100 % líneas y ramas.
+- Integración PostgreSQL y Playwright E2E: implementadas para GitLab, pendientes de ejecutarse allí porque Docker Desktop no está disponible localmente.
+- GitLab CI y Render: configuración versionada; activación externa pendiente.
+
+No se incluye artículo ni video, según el alcance acordado.

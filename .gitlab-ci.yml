@@ -1,0 +1,105 @@
+stages:
+  - verify
+  - unit
+  - integration
+  - e2e
+  - coverage
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  CI: "true"
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+verify:
+  stage: verify
+  image: node:24-alpine
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run db:generate
+    - npm run format:check
+    - npm run lint
+    - npm run typecheck
+    - npm run build
+
+unit:
+  stage: unit
+  image: node:24-alpine
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run db:generate
+    - npm run test:unit --workspace @qualityflow/api
+  artifacts:
+    when: always
+    reports:
+      junit: apps/api/reports/unit.xml
+    expire_in: 14 days
+
+integration:
+  stage: integration
+  image: node:24-alpine
+  services:
+    - name: postgres:17-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: qualityflow_test
+    POSTGRES_USER: qualityflow
+    POSTGRES_PASSWORD: qualityflow_test
+    DATABASE_URL: "postgresql://qualityflow:qualityflow_test@postgres:5432/qualityflow_test?schema=public"
+    JWT_SECRET: "gitlab-integration-secret-at-least-32-characters-long"
+    WEB_ORIGIN: "http://localhost:5173"
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run db:generate
+    - npm --workspace @qualityflow/api run db:deploy
+    - npm run test:integration --workspace @qualityflow/api
+  artifacts:
+    when: always
+    reports:
+      junit: apps/api/reports/integration.xml
+    expire_in: 14 days
+
+e2e:
+  stage: e2e
+  image: mcr.microsoft.com/playwright:v1.65.0-noble
+  services:
+    - name: postgres:17-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: qualityflow_e2e
+    POSTGRES_USER: qualityflow
+    POSTGRES_PASSWORD: qualityflow_e2e
+    DATABASE_URL: "postgresql://qualityflow:qualityflow_e2e@postgres:5432/qualityflow_e2e?schema=public"
+    JWT_SECRET: "gitlab-e2e-secret-at-least-32-characters-long"
+    WEB_ORIGIN: "http://localhost:5173"
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run db:generate
+    - npm --workspace @qualityflow/api run db:deploy
+    - npm run test:e2e --workspace @qualityflow/web
+  artifacts:
+    when: always
+    reports:
+      junit: apps/web/reports/e2e.xml
+    paths:
+      - apps/web/playwright-report/
+      - apps/web/test-results/
+    expire_in: 14 days
+
+coverage:
+  stage: coverage
+  image: node:24-alpine
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run db:generate
+    - npm run test:coverage
+  artifacts:
+    when: always
+    paths:
+      - apps/api/coverage/
+    expire_in: 30 days
