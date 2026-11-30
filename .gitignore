@@ -2,6 +2,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 coverage/
+**/coverage/
+reports/
+**/reports/
 .env
 .env.*
 !.env.example
