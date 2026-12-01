@@ -24,6 +24,19 @@ La cobertura configurada exige 85 % de líneas y 80 % de ramas en `src/domain.ts
 
 GitLab publica JUnit para unitarias, integración y Playwright, el informe HTML de Playwright y HTML/LCOV de cobertura. Un trabajo fallido bloquea las etapas posteriores.
 
+## Regresión del arranque de producción
+
+El commit `be0e835` conserva las 12 pruebas originales y añade cinco unitarias y dos de integración del bootstrap. Pasaron localmente 15 unitarias y 3 de integración en PostgreSQL 17 aislado. Las nuevas comprobaciones son:
+
+- `leaves the database untouched when bootstrap is not configured`: omisión sin escrituras.
+- `rejects incomplete or weak configuration without database writes`: cuatro configuraciones inválidas, sin iniciar transacciones.
+- `creates one administrator and preserves changed credentials, profile, role and status on restart`: contraseña cifrada, normalización del correo y conservación de cambios; una cuenta y una auditoría.
+- `does not promote or overwrite an existing developer with the bootstrap email`: preservación íntegra de una cuenta existente, sin elevar privilegios ni reactivarla.
+
+Además, el Dockerfile compiló la aplicación y su `CMD` arrancó en producción con PostgreSQL aislado. Se comprobaron frontend/assets, health, login correcto/incorrecto, cookie segura, acceso de administrador, rechazo de acceso administrativo a desarrollador y creación de proyecto, incidencia, caso y ejecución con métricas reales. Después de reiniciar el servicio y, por separado, PostgreSQL, se conservaron los datos, el perfil editado y el inicio de sesión. Una migración fallida detuvo el seed y el servidor. Estas verificaciones locales no acreditan todavía un despliegue público de Render.
+
+La [pipeline #4](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139303441) aprobó las 12 pruebas originales, sin fallos ni omisiones. La [pipeline #5](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140170131) del nuevo arranque terminó en `success`: 15 unitarias, 3 de integración y 1 E2E, 19 aprobadas, 0 fallidas y 0 omitidas. La cobertura de `domain.ts` fue 100 % en líneas, sentencias, ramas y funciones; las 15 unitarias se repitieron durante la medición y no se cuentan como casos adicionales. Se publicaron los reportes JUnit y los artefactos de Playwright/cobertura.
+
 ## Verificación del 1 de diciembre de 2026
 
 Formato, lint, tipos y compilación de API/frontend pasaron localmente. Las 10 pruebas unitarias/API y la prueba de integración pasaron; integración utilizó PostgreSQL 17 en Docker, con migraciones aplicadas sobre una base aislada. La cobertura local de `src/domain.ts` fue 100 % de sentencias, líneas, ramas y funciones (43 líneas, 9 ramas y 4 funciones). Los archivos generados incluyen `apps/api/reports/unit.xml`, `apps/api/reports/integration.xml`, `apps/api/coverage/index.html` y `apps/api/coverage/lcov.info`.
