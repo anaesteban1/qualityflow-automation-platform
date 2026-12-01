@@ -14,4 +14,4 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/apps ./apps
 COPY --from=build /app/package.json ./package.json
 EXPOSE 4000
-CMD ["npm", "--workspace", "@qualityflow/api", "run", "start"]
+CMD ["npm", "run", "start:production"]

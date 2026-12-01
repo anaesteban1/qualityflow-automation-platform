@@ -4,5 +4,7 @@ node_modules
 **/coverage
 .git
 .env
+.env.*
+!.env.example
 apps/web/playwright-report
 apps/web/test-results

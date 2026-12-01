@@ -23,7 +23,10 @@ app.use(
 		const origin = request.get("origin");
 		const sameOrigin =
 			origin === `${request.protocol}://${request.get("host")}`;
-		const allowedOrigin = process.env.WEB_ORIGIN ?? "http://localhost:5173";
+		const allowedOrigin =
+			process.env.WEB_ORIGIN ??
+			process.env.RENDER_EXTERNAL_URL ??
+			"http://localhost:5173";
 		callback(null, {
 			origin: !origin || origin === allowedOrigin || sameOrigin,
 			credentials: true,

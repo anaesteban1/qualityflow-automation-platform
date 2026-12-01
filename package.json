@@ -8,6 +8,7 @@
     "dev:api": "npm --workspace @qualityflow/api run dev",
     "dev:web": "npm --workspace @qualityflow/web run dev",
     "build": "npm run build --workspace @qualityflow/api && npm run build --workspace @qualityflow/web",
+    "start:production": "npm --workspace @qualityflow/api run db:deploy && npm run db:seed && npm --workspace @qualityflow/api run start",
     "typecheck": "npm run typecheck --workspace @qualityflow/api && npm run typecheck --workspace @qualityflow/web",
     "lint": "biome lint apps/api/src apps/web/src apps/web/e2e apps/web/playwright.config.ts",
     "format:check": "biome ci --linter-enabled=false apps/api/src apps/web/src apps/web/e2e apps/web/playwright.config.ts",
