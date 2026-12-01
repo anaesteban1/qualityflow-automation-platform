@@ -72,7 +72,7 @@ La pipeline `.gitlab-ci.yml` valida formato, lint, tipos, compilación, pruebas 
 
 Este repositorio conserva `origin` en GitHub y tiene `gitlab` como segundo remoto: [QualityFlow en GitLab](https://gitlab.com/ae2023078688/qualityflow-automation-platform). Los cinco commits originales se publicaron sin reescribir el historial. Cada nuevo commit debe publicarse y verificarse en ambos remotos; consulta [docs/deployment.md](docs/deployment.md).
 
-El primer push creó automáticamente la [pipeline #1](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139236760), pero GitLab la bloqueó antes de crear trabajos porque la cuenta no está verificada. Las comprobaciones locales no sustituyen la ejecución pendiente en GitLab. El despliegue en Render permanece pendiente hasta que la automatización de pruebas pase allí.
+El primer push creó automáticamente la [pipeline #1](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139236760), inicialmente bloqueada por la verificación de cuenta. Tras completar ese requisito, la [pipeline #3](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139262434) ejecutó trabajos reales y permitió detectar y corregir las dependencias nativas Linux ausentes del lockfile. Consulta el resultado vigente en las [pipelines de main](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines?ref=main). El despliegue en Render permanece pendiente hasta comprobar las pruebas allí.
 
 ## Estado comprobado
 
@@ -82,7 +82,7 @@ El primer push creó automáticamente la [pipeline #1](https://gitlab.com/ae2023
 - Cobertura de reglas compartidas (`domain.ts`): 100 % líneas y ramas.
 - Integración PostgreSQL 17: 1 prueba aprobada contra una base local aislada.
 - Playwright E2E: ver [docs/testing.md](docs/testing.md) para el resultado y el ajuste del límite de tiempo del flujo completo.
-- GitLab CI: pipeline creada por push; ejecución de trabajos bloqueada por verificación de cuenta.
+- GitLab CI: activado con runners de GitLab tras completar la verificación de cuenta; resultados por commit en las pipelines de `main`.
 - Render: configuración versionada; despliegue pendiente, sin recursos creados en esta etapa.
 
 No se incluye artículo ni video, según el alcance acordado.

@@ -13,7 +13,9 @@ El 1 de diciembre de 2026 se publicaron los cinco commits originales hasta `8a4d
 
 El push creó automáticamente la [pipeline #1](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139236760), con origen `push`. GitLab la marcó `failed` antes de iniciar trabajos: su campo GraphQL `failureReason` devuelve `The pipeline failed due to the user not being verified.` No hay errores YAML reportados, trabajos, registros de runner ni artefactos en esa pipeline.
 
-La persona titular debe completar la [verificación de cuenta de GitLab](https://gitlab.com/-/identity_verification). Después, iniciar una pipeline para `main` desde **Build > Pipelines > New pipeline** y comprobar `verify`, `unit`, `integration`, `e2e` y `coverage`, incluidos los reportes y artefactos. No crear un commit vacío para reintentarlo. La ejecución remota sigue pendiente hasta resolver este requisito de GitLab.
+La persona titular completó la verificación de cuenta durante esta etapa. Como la credencial del administrador de Git permite publicar código pero no crear pipelines por API (requiere el scope `api`), se publicó el mismo commit `1615ad0` en la rama `codex/gitlab-ci-validation`, sin crear commits vacíos. Ese push creó la [pipeline #3](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139262434), ejecutada por un runner de GitLab.
+
+La primera ejecución real pasó formato, lint y tipos, y falló al compilar por la ausencia de `@rolldown/binding-linux-x64-musl` en el lockfile. Se completaron las entradas de variantes nativas de plataforma manteniendo las versiones y entradas existentes. Los resultados posteriores deben consultarse en las [pipelines de main](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines?ref=main), comprobando `verify`, `unit`, `integration`, `e2e` y `coverage`, incluidos sus reportes y artefactos. Para reintentar sin cambios de código, usar **Build > Pipelines > New pipeline**, sin commits vacíos.
 
 ## Publicación en ambos repositorios
 
