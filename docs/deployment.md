@@ -4,19 +4,36 @@
 
 La pipeline usa las etapas `verify`, `unit`, `integration`, `e2e` y `coverage`. Los trabajos de integración y E2E usan instancias PostgreSQL efímeras independientes. El despliegue no se ejecuta desde un segundo script de CI: Render observa el resultado de GitLab y `autoDeployTrigger: checksPass` evita desplegar commits con una pipeline fallida.
 
-El remoto GitHub configurado en este checkout se conserva. En esta revisión todavía no existe un proyecto remoto de GitLab, por lo que `.gitlab-ci.yml` está preparado pero GitLab no ha podido ejecutar una pipeline. Para activarla:
+Los remotos del checkout son:
 
-1. Crea un proyecto GitLab vacío, sin README ni commits iniciales.
-2. En este checkout, agrega el remoto real que GitLab muestre: `git remote add gitlab <URL_REAL_DEL_PROYECTO>`.
-3. Publica `main` con `git push -u gitlab main` y configura la conexión GitLab de Render al mismo proyecto.
-4. Selecciona en Render el disparador de despliegue después de que las comprobaciones pasen y sincroniza este Blueprint.
-5. Define `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 14 caracteres) y `BOOTSTRAP_ADMIN_NAME` en Render. No guardes esos valores en Git.
+- `origin`: `https://github.com/anaesteban1/qualityflow-automation-platform.git`
+- `gitlab`: `https://gitlab.com/ae2023078688/qualityflow-automation-platform.git`
 
-No se debe desplegar desde GitHub ni añadir un remoto GitLab con una URL inventada.
+El 1 de diciembre de 2026 se publicaron los cinco commits originales hasta `8a4d8dd2253e11507f7d425e22edff8452cc97a1` en GitLab, conservando el mismo historial que GitHub. `.gitlab-ci.yml` está presente en ambos repositorios.
+
+El push creó automáticamente la [pipeline #1](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139236760), con origen `push`. GitLab la marcó `failed` antes de iniciar trabajos: su campo GraphQL `failureReason` devuelve `The pipeline failed due to the user not being verified.` No hay errores YAML reportados, trabajos, registros de runner ni artefactos en esa pipeline.
+
+La persona titular debe completar la [verificación de cuenta de GitLab](https://gitlab.com/-/identity_verification). Después, iniciar una pipeline para `main` desde **Build > Pipelines > New pipeline** y comprobar `verify`, `unit`, `integration`, `e2e` y `coverage`, incluidos los reportes y artefactos. No crear un commit vacío para reintentarlo. La ejecución remota sigue pendiente hasta resolver este requisito de GitLab.
+
+## Publicación en ambos repositorios
+
+Cada nuevo commit debe publicarse en ambos remotos, sin `force push`, conservando `origin` en GitHub:
+
+```sh
+git push origin main
+git push gitlab main
+git ls-remote origin refs/heads/main
+git ls-remote gitlab refs/heads/main
+git rev-parse main
+```
+
+Los tres hashes deben coincidir. Si un push falla, resolverlo y verificar ambos remotos antes de considerar sincronizado el cambio. Usar el administrador de credenciales de Git o un token introducido de forma segura; nunca incluir credenciales en archivos, URLs ni registros.
 
 ## Render
 
 `render.yaml` configura un servicio Node.js, un PostgreSQL administrado, migración y bootstrap antes del arranque, health check y publicación condicional a los checks de GitLab. La aplicación Express sirve el build del frontend y la API desde el mismo origen.
+
+No iniciar el despliegue hasta comprobar que las pruebas obligatorias pasan en GitLab. Esta etapa no crea ni sincroniza recursos en Render.
 
 El Blueprint configura planes pagados (`starter` para el servicio y `0.1c-256mb` para PostgreSQL). Revisa el costo en Render antes de sincronizarlo. La base gratuita de Render expira a los 30 días y no satisface el requisito de persistencia a largo plazo. El endpoint `/api/health` devuelve 503 si PostgreSQL no está disponible.
 

@@ -59,7 +59,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run test:coverage
-npm run test:integration
+npm run test:integration --workspace @qualityflow/api
 npm run test:e2e
 npm run build
 ```
@@ -70,7 +70,9 @@ Las pruebas de integración y E2E requieren una base de prueba vacía, con migra
 
 La pipeline `.gitlab-ci.yml` valida formato, lint, tipos, compilación, pruebas unitarias, integración con PostgreSQL, E2E y cobertura. Render se prepara con `render.yaml` y `autoDeployTrigger: checksPass`; no hay un mecanismo duplicado de despliegue.
 
-Este repositorio conserva su remoto GitHub. No existe aún un remoto GitLab configurado, por lo que la pipeline y publicación en Render están preparadas pero no ejecutadas. Sigue [docs/deployment.md](docs/deployment.md) para vincular el proyecto GitLab y Render. La configuración actual usa planes pagados para PostgreSQL persistente y la ejecución del comando previo a despliegue; revisa el costo antes de crear recursos. No hay URL pública verificada todavía.
+Este repositorio conserva `origin` en GitHub y tiene `gitlab` como segundo remoto: [QualityFlow en GitLab](https://gitlab.com/ae2023078688/qualityflow-automation-platform). Los cinco commits originales se publicaron sin reescribir el historial. Cada nuevo commit debe publicarse y verificarse en ambos remotos; consulta [docs/deployment.md](docs/deployment.md).
+
+El primer push creó automáticamente la [pipeline #1](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139236760), pero GitLab la bloqueó antes de crear trabajos porque la cuenta no está verificada. Las comprobaciones locales no sustituyen la ejecución pendiente en GitLab. El despliegue en Render permanece pendiente hasta que la automatización de pruebas pase allí.
 
 ## Estado comprobado
 
@@ -78,7 +80,9 @@ Este repositorio conserva su remoto GitHub. No existe aún un remoto GitLab conf
 - Formato, lint y tipos: configurados.
 - Unitarias y Supertest: 10 aprobadas localmente.
 - Cobertura de reglas compartidas (`domain.ts`): 100 % líneas y ramas.
-- Integración PostgreSQL y Playwright E2E: implementadas para GitLab, pendientes de ejecutarse allí porque Docker Desktop no está disponible localmente.
-- GitLab CI y Render: configuración versionada; activación externa pendiente.
+- Integración PostgreSQL 17: 1 prueba aprobada contra una base local aislada.
+- Playwright E2E: ver [docs/testing.md](docs/testing.md) para el resultado y el ajuste del límite de tiempo del flujo completo.
+- GitLab CI: pipeline creada por push; ejecución de trabajos bloqueada por verificación de cuenta.
+- Render: configuración versionada; despliegue pendiente, sin recursos creados en esta etapa.
 
 No se incluye artículo ni video, según el alcance acordado.
