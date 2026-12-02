@@ -78,6 +78,8 @@ La aplicación está publicada en [https://qualityflow.onrender.com](https://qua
 
 `render.yaml` conserva ambos recursos con `plan: free` y `autoDeployTrigger: checksPass`. El comando `npm run start:production` aplica migraciones incrementales, ejecuta el bootstrap sin sobrescribir cuentas y arranca Express en `0.0.0.0:$PORT`. No usa `preDeployCommand`, que requiere un servicio de pago. La verificación final sigue un cambio documental real desde la pipeline hasta el auto-deploy del mismo hash; sus evidencias se registran en [docs/deployment.md](docs/deployment.md).
 
+La prueba automática se completó con `b7a020e0625e168b9e8728d5875bdc27d6a067ac`: [pipeline #7 aprobada](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3141456913), 19 pruebas sin fallos ni omisiones, seguida de [Auto-Deploy Live del mismo commit](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/deploys/dep-dc7rp1brjlhs73br9ngg). CI terminó a las 01:36:39 y Render inició a las 01:36:53, hora de Lima del 2 de diciembre de 2026. Tras el despliegue se conservaron los registros existentes y sus dos ejecuciones fallidas; frontend y health respondieron HTTP 200. No se modificaron datos de producción ni se crearon servicios adicionales.
+
 El entorno gratuito es una demostración académica temporal: PostgreSQL expira a los 30 días, tiene 1 GB y no incluye copias administradas; el web service se suspende tras 15 minutos de inactividad. No añadir recursos de pago ni autorizar cargos. Revisa las instrucciones y fuentes actuales en [docs/deployment.md](docs/deployment.md).
 
 ## Estado comprobado

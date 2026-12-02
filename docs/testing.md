@@ -43,6 +43,8 @@ La aplicación pública [QualityFlow](https://qualityflow.onrender.com) y [/api/
 
 El propietario ya había comprobado manualmente la creación de esos registros. Esta revisión conserva los datos y prueba el despliegue automático mediante un cambio documental real, CI aislado y consultas de lectura antes y después. Las ejecuciones fallidas guardadas en el negocio no se cuentan como pruebas fallidas de CI. Consultar [deployment.md](deployment.md) para los enlaces, hashes y resultados de la comparación.
 
+La [pipeline #7](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3141456913), de `b7a020e0625e168b9e8728d5875bdc27d6a067ac`, aprobó las cinco etapas y 19 pruebas (15 unitarias/API, 3 de integración y 1 E2E), con 0 fallos y 0 omisiones. Cobertura: 100 % de `apps/api/src/domain.ts`, con JUnit y artefactos HTML/LCOV y Playwright disponibles. Render inició su **Auto-Deploy** después del éxito de CI y alcanzó Live. Una recarga y consulta posterior conservó códigos, estados, cantidades, notas y horarios de las dos ejecuciones existentes; el health confirmó la conexión PostgreSQL. No se ejecutaron pruebas que escriban en producción.
+
 ## Verificación local y Linux del 1 de diciembre de 2026
 
 Formato, lint, tipos y compilación de API/frontend pasaron localmente. Las 10 pruebas unitarias/API y la prueba de integración pasaron; integración utilizó PostgreSQL 17 en Docker, con migraciones aplicadas sobre una base aislada. La cobertura local de `src/domain.ts` fue 100 % de sentencias, líneas, ramas y funciones (43 líneas, 9 ramas y 4 funciones). Los archivos generados incluyen `apps/api/reports/unit.xml`, `apps/api/reports/integration.xml`, `apps/api/coverage/index.html` y `apps/api/coverage/lcov.info`.

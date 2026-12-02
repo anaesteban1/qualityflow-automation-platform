@@ -127,6 +127,23 @@ Las dos ejecuciones fallidas son resultados académicos guardados por el propiet
 
 ### Prueba final del despliegue automático
 
-Este cambio documental corrige el estado antiguo de despliegue pendiente y registra las verificaciones reales anteriores. Se publica en GitHub y GitLab sin modificar código, migraciones ni datos de producción. La siguiente comprobación seguirá su mismo hash por la [pipeline de main](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines?ref=main) y el [historial de deploys](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/deploys), hasta observar un deploy automático **Live** posterior al CI aprobado.
+El cambio documental real `b7a020e0625e168b9e8728d5875bdc27d6a067ac` corrigió el estado antiguo de despliegue pendiente y registró las verificaciones de producción. Se publicó y verificó en GitHub y GitLab sin modificar código ni migraciones. El mismo hash completó el recorrido automático:
 
-Después se volverán a consultar los mismos códigos, estados, cantidades e historial, además del frontend y health. La prueba no usa **Manual Deploy**, no introduce errores deliberados, no ejecuta suites destructivas en producción ni crea servicios adicionales. El resultado de la comparación y los identificadores concretos se añadirán al registro de evidencias una vez observados.
+| Paso | Evidencia del 2 de diciembre de 2026 |
+| --- | --- |
+| GitLab CI | [Pipeline #7, success](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3141456913), SHA completo `b7a020e0625e168b9e8728d5875bdc27d6a067ac` |
+| Etapas | `verify`, `unit`, `integration`, `e2e` y `coverage`: todas `success`; formato, lint, tipos y compilación incluidos en `verify` |
+| Pruebas | 15 unitarias/API, 3 de integración PostgreSQL y 1 E2E: 19 aprobadas, 0 fallidas, 0 omitidas |
+| Cobertura | 100 % de líneas, sentencias, ramas y funciones de `apps/api/src/domain.ts`; no equivale a toda la aplicación |
+| Reportes | JUnit en los trabajos de pruebas, [Playwright HTML](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/jobs/18556695344/artifacts/browse) y [HTML/LCOV de cobertura](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/jobs/18556695345/artifacts/browse) disponibles |
+| CI finalizado | 01:36:39.953, Lima (`2026-12-02T06:36:39.953Z`) |
+| Render iniciado | 01:36:53, Lima; posterior al CI aprobado, disparador **Auto-Deploy** |
+| Checkout | El log de las 01:36:57 identifica GitLab, rama `main` y el SHA completo anterior |
+| Deploy | [dep-dc7rp1brjlhs73br9ngg, Live](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/deploys/dep-dc7rp1brjlhs73br9ngg); log `Your service is live` a las 01:38:21, Lima |
+| Arranque | `No pending migrations to apply`; `La cuenta de bootstrap ya existe; se conserva sin cambios` |
+| Disponibilidad | Frontend y health HTTP 200 durante el build; health HTTP 200 y PostgreSQL conectado después de Live, a las 01:41:23, Lima |
+| Persistencia posterior | Tras recargar la aplicación se conservaron `MATRICULA`, `QF-MX5QDYD6-1XN9` abierta y `TC-MX5QETQR-4QKD`, con las dos ejecuciones, notas y horarios originales (01:18:27 y 01:18:31). Dashboard: 1 proyecto, 1 incidencia, 1 caso, 0 aprobadas, 2 fallidas, 0 % |
+
+No se utilizó **Manual Deploy**, no se introdujeron errores deliberados, no se ejecutaron suites sobre producción ni se crearon servicios adicionales. Las consultas no crearon, editaron ni borraron datos. El bootstrap no añadió otra auditoría. Esta comparación acredita la conservación de los registros visibles revisados; no constituye una comparación binaria de toda la base ni un backup.
+
+Este registro posterior es una segunda mejora documental: deja enlaces, tiempos y resultados ya observados. Su publicación también debe superar CI y llegar a Live automáticamente; el hash y las URLs de esa última ejecución se entregan en el informe de cierre, sin añadir commits vacíos para autorreferenciar la documentación.
