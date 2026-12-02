@@ -37,9 +37,9 @@ Los tres hashes deben coincidir. Si un push falla, resolverlo y verificar ambos 
 
 La [pipeline #4](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139303441) de `94b94cfbcef3c07deb7032d2e0a7bca215e5850b` aprobó 12 pruebas, sin fallos ni omisiones. Cobertura: 100 % de líneas, sentencias, ramas y funciones de `apps/api/src/domain.ts`; JUnit, Playwright HTML y cobertura HTML/LCOV disponibles.
 
-El commit `be0e835c4073f57f1565b848f0d45e6e65e9c963` (`deploy: prepara Render gratuito con arranque y seed idempotentes`) prepara la configuración gratuita y corrige el bootstrap; se publicó en ambos remotos con hashes coincidentes. Su [pipeline #5](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140170131) terminó en `success` en 316 segundos: 15 unitarias/API, 3 de integración y 1 E2E; 19 aprobadas, 0 fallidas y 0 omitidas. Se publicaron JUnit, Playwright HTML y cobertura HTML/LCOV. La cobertura de `domain.ts` permanece en 100 %. La revisión documental posterior registra configuración, evidencias y pasos de acceso pendientes; su hash y pipeline figuran en el historial de `main`.
+El commit `be0e835c4073f57f1565b848f0d45e6e65e9c963` (`deploy: prepara Render gratuito con arranque y seed idempotentes`) prepara la configuración gratuita y corrige el bootstrap; se publicó en ambos remotos con hashes coincidentes. Su [pipeline #5](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140170131) terminó en `success` en 316 segundos: 15 unitarias/API, 3 de integración y 1 E2E; 19 aprobadas, 0 fallidas y 0 omitidas. Se publicaron JUnit, Playwright HTML y cobertura HTML/LCOV. La cobertura de `domain.ts` permanece en 100 %. La revisión documental `3d66bfb` registró esa preparación antes de que el propietario completara el despliegue inicial.
 
-| Parámetro | Valor del Blueprint |
+| Parámetro | Valor verificado en Render el 2 de diciembre de 2026 |
 | --- | --- |
 | Servicio web | `qualityflow`, Node.js 24, `plan: free` |
 | PostgreSQL | `qualityflow-db`, versión 17, `plan: free` |
@@ -80,14 +80,14 @@ No guardar credenciales en Git, capturas o logs. El seed solo registra el result
 
 ### Conexión con Render y CI
 
-1. Iniciar sesión en el [Dashboard de Render](https://dashboard.render.com/) con la cuenta propietaria. En esta sesión, el navegador llegó a Google y solicitó la contraseña; ese acceso requiere intervención del propietario.
+1. Iniciar sesión en el [Dashboard de Render](https://dashboard.render.com/) con la cuenta propietaria y seleccionar el workspace **QualityFlow**. Los recursos existentes se consultan; no se vuelve a crear el Blueprint para verificar un despliegue.
 2. Conectar GitLab mediante el proveedor autenticado y autorizar el acceso al repositorio indicado. Una URL pública pegada por sí sola no habilita auto-deploys.
 3. Crear un Blueprint desde ese repositorio, rama `main`, archivo `render.yaml`. Esperar primero una pipeline aprobada para el commit que se va a desplegar.
 4. Introducir las variables privadas de bootstrap. Comprobar que **ambos** recursos muestran **Free**. Si el workspace ya utiliza su única base gratuita, detener la creación; no aceptar un plan de pago como reemplazo.
 5. Revisar que **Auto-Deploy** muestre **After CI Checks Pass** y que el origen sea GitLab. No crear un deploy hook ni añadir un segundo mecanismo en `.gitlab-ci.yml`.
 6. Confirmar únicamente la creación gratuita. No añadir un método de pago, ampliar recursos ni autorizar cargos.
 
-Render documenta que espera los jobs de GitLab y no inicia un auto-deploy cuando detecta una comprobación fallida o no detecta comprobaciones. Esa política está declarada en el archivo; todavía falta verificarla en un servicio real. Consultar [Deploying on Render](https://render.com/docs/deploys), [Blueprint YAML Reference](https://render.com/docs/blueprint-spec) y [conexión del proveedor Git](https://render.com/docs/git-provider).
+Render documenta que espera los jobs de GitLab y no inicia un auto-deploy cuando detecta una comprobación fallida o no detecta comprobaciones. El 2 de diciembre se abrió el selector de Auto-Deploy del servicio existente y se comprobó **After CI Checks Pass** como opción seleccionada; se canceló la edición sin cambiar la configuración. La prueba de extremo a extremo del nuevo commit debe conservar las fechas de finalización de CI e inicio del deploy. Consultar [Deploying on Render](https://render.com/docs/deploys), [Blueprint YAML Reference](https://render.com/docs/blueprint-spec) y [conexión del proveedor Git](https://render.com/docs/git-provider).
 
 ### Límites y conservación de datos
 
@@ -98,10 +98,35 @@ Render documenta que espera los jobs de GitLab y no inicia un auto-deploy cuando
 
 Fuente: [limitaciones actuales de Render Free](https://render.com/docs/free), consultadas el 1 de diciembre de 2026.
 
-### Evidencias y comprobaciones públicas pendientes
+### Producción verificada el 2 de diciembre de 2026
 
-Todavía no se han creado recursos en Render ni se dispone de una URL pública verificada. El bloqueo observado es el inicio de sesión del propietario. Tampoco se afirma que haya ocurrido un despliegue automático.
+| Evidencia | Enlace o resultado observado |
+| --- | --- |
+| Aplicación pública | [qualityflow.onrender.com](https://qualityflow.onrender.com), frontend HTTP 200 |
+| Readiness | [/api/health](https://qualityflow.onrender.com/api/health), HTTP 200, `status: ok`, `database: connected` |
+| Workspace | [QualityFlow](https://dashboard.render.com/w/tea-dc7kjmajnfac73fovr70/settings), con los dos recursos existentes |
+| Servicio | [qualityflow](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0), Node Free, Oregon |
+| Base | [qualityflow-db](https://dashboard.render.com/d/dpg-dc7l30h7lnhs73bib5g0-a), PostgreSQL 17 Free, `Available`, vencimiento mostrado: 31 de diciembre de 2026 |
+| Blueprint | [QualityFlow](https://dashboard.render.com/blueprint/exs-dc7kjsnlot8c73b409e0) |
+| Configuración efectiva | [Settings](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/settings): proveedor GitLab, repositorio correcto, rama `main`, **After CI Checks Pass**, health `/api/health` |
+| Versión inicial | `3d66bfbc0d4599b6680aa5c2f6ffd0a107e8e053` |
+| Pipeline de esa versión | [#6, success](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140189640), 19 aprobadas, 0 fallidas, 0 omitidas |
+| Deploy inicial | [dep-dc7l3jp7lnhs73bid7i0, Live](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/deploys/dep-dc7l3jp7lnhs73bid7i0), disparador **Blueprint** |
 
-Tras obtener acceso: registrar URL y hash desplegado, comprobar frontend, `/api/health`, autenticación, roles, proyecto, incidencia, caso/ejecución y dashboard. Reiniciar el servicio y comprobar los mismos registros y acceso. No ejecutar las suites destructivas de integración/E2E contra la base pública.
+El propietario informó haber verificado manualmente la creación de proyectos, incidencias y casos de prueba, así como el registro de ejecuciones fallidas y su visualización en el dashboard. En esta revisión se accedió con la cuenta existente y se consultaron los registros y su historial, sin crear ni editar datos:
 
-Para demostrar el despliegue automático, publicar un cambio real en ambos remotos y conservar como evidencia el mismo hash en el commit, pipeline aprobada y deploy de Render posterior. Verificar además el ajuste **After CI Checks Pass** en el servicio; no introducir un commit artificial que rompa las pruebas para ensayar un fallo.
+| Referencia anterior al nuevo deploy | Estado y cantidad |
+| --- | --- |
+| Proyecto `MATRICULA` | 1 proyecto activo, con 1 incidencia y 1 caso |
+| Incidencia `QF-MX5QDYD6-1XN9` | Abierta, prioridad y severidad altas, sin asignar |
+| Caso `TC-MX5QETQR-4QKD` | 1 caso documentado, 2 ejecuciones en su historial |
+| Ejecuciones de ese caso | Ambas fallidas, fechadas 2 de diciembre de 2026 a las 01:18:27 y 01:18:31, hora de Lima |
+| Dashboard | 1 proyecto, 1 incidencia abierta, 1 caso, 0 ejecuciones aprobadas, 2 fallidas y tasa 0 % |
+
+Las dos ejecuciones fallidas son resultados académicos guardados por el propietario y no fallos de la pipeline. No se expusieron contraseñas, tokens ni cadenas de conexión en este registro.
+
+### Prueba final del despliegue automático
+
+Este cambio documental corrige el estado antiguo de despliegue pendiente y registra las verificaciones reales anteriores. Se publica en GitHub y GitLab sin modificar código, migraciones ni datos de producción. La siguiente comprobación seguirá su mismo hash por la [pipeline de main](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines?ref=main) y el [historial de deploys](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/deploys), hasta observar un deploy automático **Live** posterior al CI aprobado.
+
+Después se volverán a consultar los mismos códigos, estados, cantidades e historial, además del frontend y health. La prueba no usa **Manual Deploy**, no introduce errores deliberados, no ejecuta suites destructivas en producción ni crea servicios adicionales. El resultado de la comparación y los identificadores concretos se añadirán al registro de evidencias una vez observados.

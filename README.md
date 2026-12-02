@@ -7,7 +7,7 @@ QualityFlow es una plataforma web para que equipos de desarrollo y QA gestionen 
 - Mantener trazabilidad entre proyectos, incidencias, pruebas y ejecuciones.
 - Aplicar control de acceso por roles y membresía de proyecto.
 - Medir la calidad desde datos persistidos, sin cifras simuladas.
-- Automatizar validaciones con GitLab CI/CD y preparar el despliegue en Render.
+- Automatizar validaciones con GitLab CI/CD y publicar la aplicación en Render.
 
 ## Arquitectura
 
@@ -74,7 +74,9 @@ Este repositorio conserva `origin` en GitHub y tiene `gitlab` como segundo remot
 
 La [pipeline #4](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139303441), del commit `94b94cf`, aprobó las 12 pruebas originales: 10 unitarias/API, 1 de integración y 1 E2E, sin fallos ni omisiones, con reportes y artefactos publicados. El commit `be0e835` adapta Render al entorno gratuito y añade siete pruebas del bootstrap; su [pipeline #5](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140170131) aprobó 19 pruebas (15 unitarias/API, 3 de integración y 1 E2E), con 0 fallos y 0 omisiones. Consulta siempre el resultado vigente en las [pipelines de main](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines?ref=main).
 
-`render.yaml` define Web Service y PostgreSQL con `plan: free`, GitLab `main` y `autoDeployTrigger: checksPass`. El comando `npm run start:production` aplica migraciones incrementales, ejecuta el bootstrap sin sobrescribir cuentas y arranca Express en `0.0.0.0:$PORT`. No usa `preDeployCommand`, que requiere un servicio de pago. La conexión OAuth y creación del Blueprint requieren acceso a la cuenta Render; todavía no hay recursos ni URL pública verificados.
+La aplicación está publicada en [https://qualityflow.onrender.com](https://qualityflow.onrender.com). El 2 de diciembre de 2026 se verificaron en el Dashboard de Render el repositorio GitLab, la rama `main`, la opción seleccionada **After CI Checks Pass**, el servicio Node Free y PostgreSQL 17 Free en Oregon. El [despliegue inicial Live](https://dashboard.render.com/web/srv-dc7l3jh7lnhs73bid4t0/deploys/dep-dc7l3jp7lnhs73bid7i0) corresponde a `3d66bfbc0d4599b6680aa5c2f6ffd0a107e8e053`, cuya [pipeline #6](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140189640) aprobó 19 pruebas, sin fallos ni omisiones.
+
+`render.yaml` conserva ambos recursos con `plan: free` y `autoDeployTrigger: checksPass`. El comando `npm run start:production` aplica migraciones incrementales, ejecuta el bootstrap sin sobrescribir cuentas y arranca Express en `0.0.0.0:$PORT`. No usa `preDeployCommand`, que requiere un servicio de pago. La verificación final sigue un cambio documental real desde la pipeline hasta el auto-deploy del mismo hash; sus evidencias se registran en [docs/deployment.md](docs/deployment.md).
 
 El entorno gratuito es una demostración académica temporal: PostgreSQL expira a los 30 días, tiene 1 GB y no incluye copias administradas; el web service se suspende tras 15 minutos de inactividad. No añadir recursos de pago ni autorizar cargos. Revisa las instrucciones y fuentes actuales en [docs/deployment.md](docs/deployment.md).
 
@@ -88,6 +90,7 @@ El entorno gratuito es una demostración académica temporal: PostgreSQL expira 
 - Playwright E2E: ver [docs/testing.md](docs/testing.md) para el resultado y el ajuste del límite de tiempo del flujo completo.
 - GitLab CI: activado con runners de GitLab tras completar la verificación de cuenta; resultados por commit en las pipelines de `main`.
 - Arranque de producción en Docker: frontend, health, autenticación, cookies seguras, roles y flujo de calidad comprobados; datos y perfil conservados tras reinicio. Una migración fallida impide iniciar el servidor.
-- Render: configuración gratuita validada contra su esquema oficial; creación y comprobaciones públicas pendientes de acceso del propietario.
+- Producción pública: frontend y `/api/health` responden HTTP 200; PostgreSQL conectado. Una consulta autenticada de solo lectura comprobó 1 proyecto, 1 incidencia, 1 caso y 2 ejecuciones fallidas reflejadas en el dashboard.
+- Render: servicio y base gratuitos existentes, vinculados al Blueprint de QualityFlow; repositorio GitLab, `main` y **After CI Checks Pass** comprobados en la configuración efectiva. PostgreSQL vence el 31 de diciembre de 2026; conservar una copia antes de esa fecha.
 
 No se incluye artículo ni video, según el alcance acordado.

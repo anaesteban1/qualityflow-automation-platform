@@ -37,7 +37,13 @@ Además, el Dockerfile compiló la aplicación y su `CMD` arrancó en producció
 
 La [pipeline #4](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3139303441) aprobó las 12 pruebas originales, sin fallos ni omisiones. La [pipeline #5](https://gitlab.com/ae2023078688/qualityflow-automation-platform/-/pipelines/3140170131) del nuevo arranque terminó en `success`: 15 unitarias, 3 de integración y 1 E2E, 19 aprobadas, 0 fallidas y 0 omitidas. La cobertura de `domain.ts` fue 100 % en líneas, sentencias, ramas y funciones; las 15 unitarias se repitieron durante la medición y no se cuentan como casos adicionales. Se publicaron los reportes JUnit y los artefactos de Playwright/cobertura.
 
-## Verificación del 1 de diciembre de 2026
+## Comprobación de producción del 2 de diciembre de 2026
+
+La aplicación pública [QualityFlow](https://qualityflow.onrender.com) y [/api/health](https://qualityflow.onrender.com/api/health) respondieron HTTP 200; el health indicó PostgreSQL conectado. Se comprobó el acceso con la cuenta existente y se consultaron los módulos y el dashboard sin modificar registros. Referencia anterior al nuevo deploy: 1 proyecto `MATRICULA`, 1 incidencia abierta `QF-MX5QDYD6-1XN9`, 1 caso `TC-MX5QETQR-4QKD` y 2 ejecuciones fallidas existentes. El historial del caso y el dashboard muestran los mismos resultados.
+
+El propietario ya había comprobado manualmente la creación de esos registros. Esta revisión conserva los datos y prueba el despliegue automático mediante un cambio documental real, CI aislado y consultas de lectura antes y después. Las ejecuciones fallidas guardadas en el negocio no se cuentan como pruebas fallidas de CI. Consultar [deployment.md](deployment.md) para los enlaces, hashes y resultados de la comparación.
+
+## Verificación local y Linux del 1 de diciembre de 2026
 
 Formato, lint, tipos y compilación de API/frontend pasaron localmente. Las 10 pruebas unitarias/API y la prueba de integración pasaron; integración utilizó PostgreSQL 17 en Docker, con migraciones aplicadas sobre una base aislada. La cobertura local de `src/domain.ts` fue 100 % de sentencias, líneas, ramas y funciones (43 líneas, 9 ramas y 4 funciones). Los archivos generados incluyen `apps/api/reports/unit.xml`, `apps/api/reports/integration.xml`, `apps/api/coverage/index.html` y `apps/api/coverage/lcov.info`.
 
